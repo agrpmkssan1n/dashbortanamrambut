@@ -895,12 +895,15 @@
                   </div>
                 </div>
 
-                <div class="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" data-view-date="${dateIso}" class="btn-view-date py-2 px-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs transition text-center">
+                <div class="mt-3 grid grid-cols-3 gap-1.5">
+                  <button type="button" data-view-date="${dateIso}" class="btn-view-date py-2 px-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs transition text-center">
                     Lihat (${count})
                   </button>
-                  <button type="button" data-add-date="${dateIso}" class="btn-add-date py-2 px-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition text-center">
+                  <button type="button" data-add-date="${dateIso}" class="btn-add-date py-2 px-2 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition text-center">
                     + Tambah
+                  </button>
+                  <button type="button" data-del-date="${dateIso}" class="btn-del-date py-2 px-2 rounded-xl bg-rose-500/85 hover:bg-rose-600 text-white font-bold text-xs transition text-center">
+                    Hapus
                   </button>
                 </div>
               </div>
@@ -1361,6 +1364,7 @@
 
         const headerActionsHtml = `
           <button type="button" id="btnDetailEdit" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs">Edit</button>
+          <button type="button" id="btnDetailDelete" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">Hapus</button>
         `;
 
         const bodyHtml = `
@@ -1479,6 +1483,9 @@
         document.getElementById('btnDetailEdit').addEventListener('click', () => {
           openPatientFormModal('', p.patientId);
         });
+        document.getElementById('btnDetailDelete').addEventListener('click', () => {
+          confirmAndDeletePatient(p.patientId);
+        });
 
         const btnPaid = document.getElementById('btnMarkPaidOff');
         if (btnPaid) {
@@ -1554,10 +1561,10 @@
 
         const bodyHtml = `
           <form id="cloudLoginForm" class="space-y-3">
-            <p class="text-xs text-slate-600">Login menggunakan akun admin/staf klinik yang sama dengan Portal Utama agar semua data &amp; foto pasien tersinkron otomatis.</p>
+            <p class="text-xs text-slate-600">Login menggunakan akun admin/staf klinik (<strong>klinik@estrada.local</strong>) yang sama dengan Portal Utama agar semua data &amp; foto pasien tersinkron otomatis.</p>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Email Staf / Admin</label>
-              <input type="email" name="email" required placeholder="admin@estradaclinic.id" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+              <input type="email" name="email" required value="klinik@estrada.local" placeholder="klinik@estrada.local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
@@ -1702,6 +1709,22 @@
         });
       });
 
+      function confirmAndDeletePatient(ptId) {
+        const pt = appState.unifiedPatients.find(x => x.patientId === ptId);
+        openModal(
+          '<h3 class="text-base font-extrabold text-slate-900">Hapus Data Pasien?</h3>',
+          '',
+          `<p class="text-xs text-slate-600">Yakin ingin menghapus data pasien <strong>${escapeHtml(pt ? pt.nama : ptId)}</strong> (${escapeHtml(ptId)})? Perubahan ini juga akan menghapus data terkait di database Supabase.</p>`,
+          `<button type="button" id="btnCancelDel" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Batal</button>
+           <button type="button" id="btnConfirmDel" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Ya, Hapus</button>`
+        );
+        document.getElementById('btnCancelDel').addEventListener('click', closeModal);
+        document.getElementById('btnConfirmDel').addEventListener('click', async () => {
+          closeModal();
+          await deleteUnifiedPatient(ptId);
+        });
+      }
+
       document.getElementById('calendarGrid').addEventListener('click', (e) => {
         const addBtn = e.target.closest('.btn-add-date');
         if (addBtn) {
@@ -1714,6 +1737,38 @@
           const matches = getFilteredPatients().filter(p => p.tanggalDp === dateIso);
           if (matches.length > 0) {
             openPatientDetailModal(matches[0].patientId, matches);
+          }
+          return;
+        }
+        const delDateBtn = e.target.closest('.btn-del-date');
+        if (delDateBtn) {
+          const dateIso = delDateBtn.getAttribute('data-del-date');
+          const matches = getFilteredPatients().filter(p => p.tanggalDp === dateIso);
+          if (matches.length === 1) {
+            confirmAndDeletePatient(matches[0].patientId);
+          } else if (matches.length > 1) {
+            openModal(
+              `<h3 class="text-base font-extrabold text-slate-900">Pilih Pasien yang Ingin Dihapus (${formatIndoDate(dateIso)})</h3>`,
+              '',
+              `<div class="space-y-2">
+                ${matches.map(m => `
+                  <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
+                    <div>
+                      <div class="text-xs font-bold text-slate-900">No. ${m.nomorUrut} &bull; ${escapeHtml(m.nama)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(m.cabang)} &bull; ${escapeHtml(m.areaTanam || 'Tanam Rambut')}</div>
+                    </div>
+                    <button type="button" data-pick-del="${m.patientId}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Hapus</button>
+                  </div>
+                `).join('')}
+              </div>`,
+              `<button type="button" id="btnCancelPickDel" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Tutup</button>`
+            );
+            document.getElementById('btnCancelPickDel').addEventListener('click', closeModal);
+            document.querySelectorAll('[data-pick-del]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                confirmAndDeletePatient(btn.getAttribute('data-pick-del'));
+              });
+            });
           }
         }
       });
@@ -1731,20 +1786,7 @@
         }
         const delBtn = e.target.closest('.btn-del-patient');
         if (delBtn) {
-          const ptId = delBtn.getAttribute('data-del-patient');
-          const pt = appState.unifiedPatients.find(x => x.patientId === ptId);
-          openModal(
-            '<h3 class="text-base font-extrabold text-slate-900">Hapus Data Pasien?</h3>',
-            '',
-            `<p class="text-xs text-slate-600">Yakin ingin menghapus data pasien <strong>${escapeHtml(pt ? pt.nama : ptId)}</strong>? Perubahan ini juga akan menghapus data terkait di database Supabase.</p>`,
-            `<button type="button" id="btnCancelDel" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Batal</button>
-             <button type="button" id="btnConfirmDel" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Ya, Hapus</button>`
-          );
-          document.getElementById('btnCancelDel').addEventListener('click', closeModal);
-          document.getElementById('btnConfirmDel').addEventListener('click', async () => {
-            closeModal();
-            await deleteUnifiedPatient(ptId);
-          });
+          confirmAndDeletePatient(delBtn.getAttribute('data-del-patient'));
         }
       });
 
