@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klinik Pratama Estrada Hair Transplant — Manajemen Pasien 1 Pintu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#F4F8FD',
+              100: '#E5F1FB',
+              200: '#C8E2F7',
+              300: '#9BCBF1',
+              400: '#5AAEE7',
+              500: '#0284C7',
+              600: '#0369A1',
+              700: '#075985'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F8FD;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+    }
+    .card-soft {
+      background: #FFFFFF;
+      border: 1px solid #E2EDF8;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c-2.5 3-4 6.5-4 10a4 4 0 0 0 8 0c0-3.5-1.5-7-4-10Z"/>
+            <path d="M12 7c-1.3 2-2 4.2-2 6.5a2 2 0 0 0 4 0c0-2.3-.7-4.5-2-6.5Z"/>
+            <path d="M6 19h12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Klinik Pratama Estrada Hair Transplant</h1>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
+            <p class="text-xs font-medium text-sky-600">Manajemen Pasien 1 Pintu &bull; Bali &amp; Lampung</p>
+            <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>Mode Lokal (Belum Login)</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button id="btnCloudAuth" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span id="btnCloudAuthLabel">Hubungkan Cloud</span>
+        </button>
+        <button id="btnSyncNow" type="button" title="Muat Ulang Data dari Supabase" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Sinkron</span>
+        </button>
+        <button id="btnExportPdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Ekspor PDF</span>
+        </button>
+        <button id="btnAddPatientTop" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/20 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Pasien Baru</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+    <!-- 4 KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="card-soft rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">PASIEN TERDAFTAR</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+        </div>
+        <div id="kpiTotalPatients" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">0</div>
+        <div id="kpiOutOfTown" class="text-xs font-semibold text-sky-600 mt-1">0 luar kota</div>
+      </div>
+
+      <div class="card-soft rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">DP / UANG MUKA MASUK</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        </div>
+        <div id="kpiTotalDp" class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-sky-600 mt-2">Rp 0</div>
+        <div class="text-xs font-medium text-slate-400 mt-1">Total uang muka</div>
+      </div>
+
+      <div class="card-soft rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">SISA / KURANG BAYAR</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        </div>
+        <div id="kpiTotalBalance" class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-amber-600 mt-2">Rp 0</div>
+        <div id="kpiUnpaidCount" class="text-xs font-medium text-slate-400 mt-1">0 belum lunas</div>
+      </div>
+
+      <div class="card-soft rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">PENJEMPUTAN AKTIF</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        </div>
+        <div id="kpiActivePickups" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">0</div>
+        <div class="text-xs font-medium text-slate-400 mt-1">Menunggu / terjadwal</div>
+      </div>
+    </section>
+
+    <!-- SEARCH BAR -->
+    <section>
+      <div class="card-soft rounded-2xl px-4 py-3 flex items-center gap-3 focus-within:ring-2 focus-within:ring-sky-400/50 transition">
+        <svg class="w-4 h-4 text-sky-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Cari nama pasien, nomor urut, no. HP, tanggal, atau kota..." class="w-full text-xs sm:text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none" />
+        <button id="btnClearSearch" type="button" class="hidden text-xs font-semibold text-slate-400 hover:text-slate-600">Hapus</button>
+      </div>
+    </section>
+
+    <!-- MONTH SWITCHER & BRANCH LEGEND -->
+    <section class="card-soft rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button id="btnPrevMonth" type="button" aria-label="Bulan Sebelumnya" class="w-8 h-8 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span id="currentMonthLabel" class="text-sm font-bold text-slate-900 min-w-[125px] text-center">Desember 2026</span>
+        <button id="btnNextMonth" type="button" aria-label="Bulan Berikutnya" class="w-8 h-8 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button id="btnTodayMonth" type="button" class="px-3.5 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-600 text-xs font-bold transition">
+          Hari Ini
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs font-semibold text-slate-600 border-t sm:border-t-0 sm:border-l border-slate-200 pt-2 sm:pt-0 sm:pl-4 w-full sm:w-auto justify-end">
+        <button type="button" data-branch-filter="ALL" class="branch-filter-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 text-slate-800">
+          <span class="w-2.5 h-2.5 rounded-full border border-slate-400 bg-white"></span>
+          <span>Kosong / Semua</span>
+        </button>
+        <button type="button" data-branch-filter="Bali" class="branch-filter-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-sky-50 text-slate-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+          <span>Bali</span>
+        </button>
+        <button type="button" data-branch-filter="Lampung" class="branch-filter-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-amber-50 text-slate-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#7C4A2D]"></span>
+          <span>Lampung</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- DAILY CALENDAR CARDS GRID -->
+    <section id="calendarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></section>
+
+    <!-- REKAP TABEL PASIEN -->
+    <section class="card-soft rounded-2xl overflow-hidden mt-6">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Rekap Daftar Lengkap Pasien</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Terhubung langsung dengan database Supabase klinik (1 Pintu)</p>
+        </div>
+        <span id="tableCountBadge" class="text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">0 pasien</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50/80 text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200/80">
+              <th class="py-3 px-4 font-bold">No</th>
+              <th class="py-3 px-4 font-bold">Pasien &amp; Cabang</th>
+              <th class="py-3 px-4 font-bold">Tanggal DP</th>
+              <th class="py-3 px-4 font-bold">Area Tanam</th>
+              <th class="py-3 px-4 font-bold">Pembayaran</th>
+              <th class="py-3 px-4 font-bold">Penjemputan &amp; Hotel</th>
+              <th class="py-3 px-4 font-bold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="patientTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-400 py-4">
+      Klinik Pratama Estrada Hair Transplant &bull; Sistem Manajemen Pasien 1 Pintu Terintegrasi Supabase
+    </footer>
+  </main>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="modalDialog" class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-white shrink-0">
+        <div id="modalTitleArea" class="flex items-center gap-2.5 flex-wrap"></div>
+        <div id="modalHeaderActions" class="flex items-center gap-2"></div>
+      </div>
+      <!-- Modal Body -->
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm"></div>
+      <!-- Modal Footer -->
+      <div id="modalFooter" class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://gouetkpoukmwaerkxzjz.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_pyJ-b5k6O5K2awH1pbmHgA_YzrQ4kiK';
+      const LOCAL_CACHE_KEY = 'estrada_1pintu_sync_cache_v1';
+
+      const MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const SHORT_MONTH_NAMES = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      ];
+      const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+      const appState = {
+        currentMonth: '2026-12', // Default atau bulan berjalan
+        searchQuery: '',
+        branchFilter: 'ALL',
+        patients: [],
+        dpRecords: [],
+        tanamRecords: [],
+        sertifikatRecords: [],
+        kwitansiRecords: [],
+        unifiedPatients: [],
+        supabaseClient: null,
+        session: null,
+        realtimeChannel: null,
+        isSyncing: false
+      };
+
+      // Set currentMonth ke bulan saat ini jika valid
+      const nowIso = new Date().toISOString().slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(nowIso)) {
+        appState.currentMonth = nowIso;
+      }
+
+      // Utility Functions
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRupiah(val) {
+        const num = Number(val) || 0;
+        return 'Rp ' + num.toLocaleString('id-ID');
+      }
+
+      function formatIndoDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) return isoDate || '-';
+        const [y, m, d] = isoDate.slice(0, 10).split('-').map(Number);
+        return `${d} ${SHORT_MONTH_NAMES[m - 1]} ${y}`;
+      }
+
+      function formatIndoDateFull(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}/.test(isoDate)) return isoDate || '-';
+        const [y, m, d] = isoDate.slice(0, 10).split('-').map(Number);
+        return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-900 text-white';
+        el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-1');
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function readImageCompressed(file, callback) {
+        if (!file) {
+          callback('');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 1100;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = function () {
+            callback(ev.target.result || '');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Local Cache Persistence
+      function saveLocalCache() {
+        try {
+          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+            patients: appState.patients,
+            dpRecords: appState.dpRecords,
+            tanamRecords: appState.tanamRecords,
+            sertifikatRecords: appState.sertifikatRecords,
+            kwitansiRecords: appState.kwitansiRecords
+          }));
+        } catch (e) {}
+      }
+
+      function loadLocalCache() {
+        try {
+          const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.patients)) appState.patients = parsed.patients;
+          if (Array.isArray(parsed.dpRecords)) appState.dpRecords = parsed.dpRecords;
+          if (Array.isArray(parsed.tanamRecords)) appState.tanamRecords = parsed.tanamRecords;
+          if (Array.isArray(parsed.sertifikatRecords)) appState.sertifikatRecords = parsed.sertifikatRecords;
+          if (Array.isArray(parsed.kwitansiRecords)) appState.kwitansiRecords = parsed.kwitansiRecords;
+        } catch (e) {}
+      }
+
+      // Gabungkan data dari tabel Supabase portal utama (patients, dp_records, tanam_records, kwitansi_records, sertifikat_records)
+      function rebuildUnifiedPatients() {
+        const sortedPts = [...appState.patients].sort((a, b) => {
+          const idA = String(a.id || '');
+          const idB = String(b.id || '');
+          return idA.localeCompare(idB);
+        });
+
+        appState.unifiedPatients = sortedPts.map((pt, idx) => {
+          const dp = appState.dpRecords.find(d => d.patientId === pt.id) || {};
+          const tnm = appState.tanamRecords.find(t => t.patientId === pt.id) || {};
+          const kwt = appState.kwitansiRecords.find(k => k.patientId === pt.id) || {};
+          const cert = appState.sertifikatRecords.find(c => c.patientId === pt.id) || {};
+
+          const totalBiaya = Number(dp.totalBiaya != null ? dp.totalBiaya : (pt.totalBiaya || 0));
+          const nominalDp = Number(dp.nominalDp != null ? dp.nominalDp : (pt.nominalDp || 0));
+          const kurangBayar = Math.max(0, totalBiaya - nominalDp);
+          const statusBayar = dp.status || (totalBiaya > 0 && kurangBayar === 0 ? 'Lunas' : 'Belum Lunas');
+
+          const cabangRaw = (pt.cabang || 'Bali').trim();
+          const cabangNorm = cabangRaw.toLowerCase().includes('lampung') ? 'Lampung' : 'Bali';
+
+          const tanggalUtama = dp.tglDp || pt.tglDaftar || tnm.tglRencana || new Date().toISOString().slice(0, 10);
+
+          return {
+            nomorUrut: idx + 1,
+            patientId: pt.id,
+            dpId: dp.id || null,
+            tanamId: tnm.id || null,
+            kwitansiId: kwt.id || null,
+            sertifikatId: cert.id || null,
+            cabang: cabangNorm,
+            tanggalDp: tanggalUtama,
+            tglRencanaOperasi: tnm.tglRencana || '',
+            nama: pt.nama || 'Tanpa Nama',
+            wa: pt.wa || '',
+            alamat: pt.kota || pt.alamat || '',
+            totalBiaya,
+            nominalDp,
+            kurangBayar,
+            statusBayar,
+            fotoBuktiDp: dp.buktiDpFoto || pt.fotoBuktiDp || '',
+            fotoKwitansi: kwt.fotoKwitansi || pt.fotoKwitansi || '',
+            fotoDepan: tnm.fotoDepan || pt.fotoDepan || pt.fotoPasien || '',
+            fotoKanan: tnm.fotoKanan || pt.fotoKanan || '',
+            fotoKiri: tnm.fotoKiri || pt.fotoKiri || '',
+            fotoBelakang: tnm.fotoBelakang || pt.fotoBelakang || '',
+            areaTanam: tnm.areaTanam || pt.areaTanam || '',
+            catatanKhusus: tnm.catatanKhusus || pt.catatan || '',
+            dijemputKlinik: Boolean(pt.dijemputKlinik || (tnm.penjemputan && tnm.penjemputan !== 'Tidak Perlu' && tnm.penjemputan !== '-')),
+            asalKota: pt.asalKota || pt.kota || '',
+            kedatangan: pt.kedatangan || (tnm.keberangkatan || 'Datang Sendiri'),
+            statusPenjemputan: pt.statusPenjemputan || (tnm.penjemputan || 'Tidak Perlu'),
+            jenisPenginapan: pt.jenisPenginapan || 'Hotel',
+            namaHotel: pt.namaHotel || (tnm.penginapan || ''),
+            lokasiJemput: pt.lokasiJemput || '',
+            jamPenjemputan: pt.jamPenjemputan || '',
+            tanggalJamTiba: pt.tanggalJamTiba || '',
+            driverArmada: pt.driverArmada || '',
+            strukKeberangkatan: tnm.strukKeberangkatan || pt.strukKeberangkatan || '',
+            statusJadwalOperasi: pt.statusJadwalOperasi || (pt.jamOperasi ? 'Sudah Ditentukan' : 'Belum Ditentukan'),
+            jamOperasi: pt.jamOperasi || '',
+            fotoSertifikat: cert.fotoSertifikat || cert.imageDataUrl || pt.fotoSertifikat || ''
+          };
+        });
+      }
+
+      // Supabase Connection & Realtime Sync
+      async function initSupabaseConnection() {
+        if (typeof window.supabase === 'undefined') return;
+        try {
+          appState.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          const { data } = await appState.supabaseClient.auth.getSession();
+          appState.session = data ? data.session : null;
+
+          appState.supabaseClient.auth.onAuthStateChange((event, session) => {
+            appState.session = session;
+            updateCloudStatusUI();
+            if (session && session.user) {
+              fetchAllSupabaseData();
+              subscribeRealtime();
+            } else {
+              unsubscribeRealtime();
+            }
+          });
+
+          updateCloudStatusUI();
+          if (appState.session && appState.session.user) {
+            await fetchAllSupabaseData();
+            subscribeRealtime();
+          }
+        } catch (e) {
+          updateCloudStatusUI();
+        }
+      }
+
+      function updateCloudStatusUI() {
+        const badge = document.getElementById('cloudStatusBadge');
+        const btnLabel = document.getElementById('btnCloudAuthLabel');
+        const btnSync = document.getElementById('btnSyncNow');
+        if (!badge || !btnLabel) return;
+
+        if (appState.session && appState.session.user) {
+          const email = appState.session.user.email || 'Terhubung';
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Sync Aktif (${escapeHtml(email)})</span>`;
+          btnLabel.textContent = 'Akun Cloud';
+          if (btnSync) btnSync.classList.remove('hidden');
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Belum Login Supabase</span>`;
+          btnLabel.textContent = 'Login Sync';
+          if (btnSync) btnSync.classList.add('hidden');
+        }
+      }
+
+      async function fetchAllSupabaseData(silent = false) {
+        if (!appState.supabaseClient || !appState.session) return;
+        appState.isSyncing = true;
+        try {
+          const tables = [
+            ['patients', 'patients'],
+            ['dp_records', 'dpRecords'],
+            ['tanam_records', 'tanamRecords'],
+            ['kwitansi_records', 'kwitansiRecords'],
+            ['sertifikat_records', 'sertifikatRecords']
+          ];
+          await Promise.all(tables.map(async ([tbl, key]) => {
+            const { data, error } = await appState.supabaseClient.from(tbl).select('id, data');
+            if (!error && Array.isArray(data)) {
+              appState[key] = data.map(r => r.data).filter(Boolean);
+            }
+          }));
+          saveLocalCache();
+          rebuildUnifiedPatients();
+          renderAll();
+          if (!silent) showToast('Data tersinkron dengan Supabase', 'success');
+        } catch (e) {
+          if (!silent) showToast('Gagal mengambil data dari Supabase', 'error');
+        } finally {
+          appState.isSyncing = false;
+        }
+      }
+
+      function unsubscribeRealtime() {
+        if (appState.supabaseClient && appState.realtimeChannel) {
+          try { appState.supabaseClient.removeChannel(appState.realtimeChannel); } catch (e) {}
+        }
+        appState.realtimeChannel = null;
+      }
+
+      function subscribeRealtime() {
+        unsubscribeRealtime();
+        if (!appState.supabaseClient || !appState.session) return;
+        try {
+          appState.realtimeChannel = appState.supabaseClient
+            .channel('estrada-1pintu-live')
+            .on('postgres_changes', { event: '*', schema: 'public' }, () => {
+              fetchAllSupabaseData(true);
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+
+      async function upsertRecordToSupabase(tableName, item, patientId, cabang) {
+        if (!appState.supabaseClient || !appState.session || !item || !item.id) return false;
+        try {
+          const { error } = await appState.supabaseClient.from(tableName).upsert({
+            id: String(item.id),
+            patient_id: patientId || null,
+            cabang: cabang || 'Bali',
+            data: item,
+            updated_by: appState.session.user ? appState.session.user.id : null,
+            updated_at: new Date().toISOString()
+          });
+          return !error;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function deleteRecordFromSupabase(tableName, id) {
+        if (!appState.supabaseClient || !appState.session || !id) return;
+        try {
+          await appState.supabaseClient.from(tableName).delete().eq('id', String(id));
+        } catch (e) {}
+      }
+
+      // Save Unified Patient into All Related Tables so Portal Utama Auto-Updates Too
+      async function saveUnifiedPatientRecord(formData, existingPatientId = null) {
+        const isEdit = Boolean(existingPatientId);
+        let patientId = existingPatientId;
+        if (!patientId) {
+          const maxNum = appState.patients.reduce((acc, p) => {
+            const m = String(p.id || '').match(/(\d+)$/);
+            return m ? Math.max(acc, Number(m[1])) : acc;
+          }, 0);
+          patientId = 'EST-' + String(maxNum + 1).padStart(3, '0');
+        }
+
+        const existingPt = appState.patients.find(p => p.id === patientId) || {};
+        const existingDp = appState.dpRecords.find(d => d.patientId === patientId) || {};
+        const existingTnm = appState.tanamRecords.find(t => t.patientId === patientId) || {};
+        const existingKwt = appState.kwitansiRecords.find(k => k.patientId === patientId) || {};
+        const existingCert = appState.sertifikatRecords.find(c => c.patientId === patientId) || {};
+
+        const cabang = formData.cabang === 'Lampung' ? 'Lampung' : 'Bali';
+        const totalBiaya = Number(formData.totalBiaya) || 0;
+        const nominalDp = Number(formData.nominalDp) || 0;
+        const kurangBayar = Math.max(0, totalBiaya - nominalDp);
+        const statusBayar = totalBiaya > 0 && kurangBayar === 0 ? 'Lunas' : 'DP Masuk';
+
+        const ptObj = Object.assign({}, existingPt, {
+          id: patientId,
+          nama: formData.nama,
+          wa: formData.wa,
+          cabang,
+          kota: formData.alamat,
+          alamat: formData.alamat,
+          tglDaftar: formData.tanggalDp,
+          fotoPasien: formData.fotoDepan || formData.fotoKanan || formData.fotoKiri || formData.fotoBelakang || existingPt.fotoPasien || '',
+          fotoDepan: formData.fotoDepan,
+          fotoKanan: formData.fotoKanan,
+          fotoKiri: formData.fotoKiri,
+          fotoBelakang: formData.fotoBelakang,
+          catatan: formData.catatanKhusus,
+          totalBiaya,
+          nominalDp,
+          dijemputKlinik: formData.dijemputKlinik,
+          asalKota: formData.asalKota,
+          kedatangan: formData.kedatangan,
+          statusPenjemputan: formData.statusPenjemputan,
+          jenisPenginapan: formData.jenisPenginapan,
+          namaHotel: formData.namaHotel,
+          lokasiJemput: formData.lokasiJemput,
+          jamPenjemputan: formData.jamPenjemputan,
+          tanggalJamTiba: formData.tanggalJamTiba,
+          driverArmada: formData.driverArmada,
+          statusJadwalOperasi: formData.statusJadwalOperasi,
+          jamOperasi: formData.jamOperasi,
+          followUpFlags: Object.assign({}, existingPt.followUpFlags || {}, {
+            hasData: true,
+            isDp: nominalDp > 0
+          })
+        });
+
+        const dpObj = Object.assign({}, existingDp, {
+          id: existingDp.id || ('DP-' + Date.now()),
+          patientId,
+          cabang,
+          tglDp: formData.tanggalDp,
+          totalBiaya,
+          nominalDp,
+          status: statusBayar,
+          buktiDpFoto: formData.fotoBuktiDp,
+          catatan: formData.catatanKhusus
+        });
+
+        const penjemputanRingkas = formData.statusPenjemputan && formData.statusPenjemputan !== 'Tidak Perlu'
+          ? `${formData.statusPenjemputan}${formData.driverArmada ? ' (' + formData.driverArmada + ')' : ''}${formData.jamPenjemputan ? ' • ' + formData.jamPenjemputan : ''}`
+          : 'Tidak Perlu';
+
+        const tnmObj = Object.assign({}, existingTnm, {
+          id: existingTnm.id || ('TNM-' + (Date.now() + 1)),
+          patientId,
+          cabang,
+          tglRencana: existingTnm.tglRencana || formData.tanggalDp,
+          areaTanam: formData.areaTanam,
+          estimasiGraft: existingTnm.estimasiGraft || '',
+          catatanKhusus: formData.catatanKhusus,
+          keberangkatan: `${formData.asalKota ? formData.asalKota + ' • ' : ''}${formData.kedatangan}`,
+          penginapan: formData.namaHotel ? `${formData.jenisPenginapan}: ${formData.namaHotel}` : formData.jenisPenginapan,
+          penjemputan: penjemputanRingkas,
+          strukKeberangkatan: formData.strukKeberangkatan,
+          fotoDepan: formData.fotoDepan,
+          fotoKanan: formData.fotoKanan,
+          fotoKiri: formData.fotoKiri,
+          fotoBelakang: formData.fotoBelakang
+        });
+
+        // Update local arrays
+        const idxPt = appState.patients.findIndex(p => p.id === patientId);
+        if (idxPt >= 0) appState.patients[idxPt] = ptObj;
+        else appState.patients.unshift(ptObj);
+
+        const idxDp = appState.dpRecords.findIndex(d => d.patientId === patientId);
+        if (idxDp >= 0) appState.dpRecords[idxDp] = dpObj;
+        else appState.dpRecords.unshift(dpObj);
+
+        const idxTnm = appState.tanamRecords.findIndex(t => t.patientId === patientId);
+        if (idxTnm >= 0) appState.tanamRecords[idxTnm] = tnmObj;
+        else appState.tanamRecords.unshift(tnmObj);
+
+        let kwtObj = null;
+        if (formData.fotoKwitansi || existingKwt.id) {
+          kwtObj = Object.assign({}, existingKwt, {
+            id: existingKwt.id || ('KWT-' + (Date.now() + 2)),
+            patientId,
+            cabang,
+            jenis: existingKwt.jenis || 'Kwitansi DP',
+            noKwitansi: existingKwt.noKwitansi || ('KWT-' + patientId),
+            tglKwitansi: formData.tanggalDp,
+            nominal: nominalDp,
+            keterangan: `DP Tanam Rambut (${formData.areaTanam || 'Hair Transplant'})`,
+            fotoKwitansi: formData.fotoKwitansi
+          });
+          const idxKwt = appState.kwitansiRecords.findIndex(k => k.patientId === patientId);
+          if (idxKwt >= 0) appState.kwitansiRecords[idxKwt] = kwtObj;
+          else appState.kwitansiRecords.unshift(kwtObj);
+        }
+
+        let certObj = null;
+        if (formData.fotoSertifikat || existingCert.id) {
+          certObj = Object.assign({}, existingCert, {
+            id: existingCert.id || ('CERT-' + (Date.now() + 3)),
+            patientId,
+            cabang,
+            namaPasien: formData.nama,
+            fotoSertifikat: formData.fotoSertifikat,
+            imageDataUrl: formData.fotoSertifikat || existingCert.imageDataUrl || ''
+          });
+          const idxCert = appState.sertifikatRecords.findIndex(c => c.patientId === patientId);
+          if (idxCert >= 0) appState.sertifikatRecords[idxCert] = certObj;
+          else appState.sertifikatRecords.unshift(certObj);
+        }
+
+        saveLocalCache();
+        rebuildUnifiedPatients();
+        renderAll();
+
+        if (appState.session && appState.session.user) {
+          const ops = [
+            upsertRecordToSupabase('patients', ptObj, patientId, cabang),
+            upsertRecordToSupabase('dp_records', dpObj, patientId, cabang),
+            upsertRecordToSupabase('tanam_records', tnmObj, patientId, cabang)
+          ];
+          if (kwtObj) ops.push(upsertRecordToSupabase('kwitansi_records', kwtObj, patientId, cabang));
+          if (certObj) ops.push(upsertRecordToSupabase('sertifikat_records', certObj, patientId, cabang));
+          const results = await Promise.all(ops);
+          if (results.every(Boolean)) {
+            showToast(isEdit ? 'Perubahan pasien tersimpan & tersinkron!' : 'Pasien baru tersimpan & otomatis masuk ke portal utama!', 'success');
+          } else {
+            showToast('Tersimpan lokal, sebagian gagal sinkron ke cloud', 'error');
+          }
+        } else {
+          showToast(isEdit ? 'Perubahan pasien tersimpan (lokal)' : 'Pasien baru tersimpan (login cloud untuk sinkron antar web)', 'info');
+        }
+      }
+
+      async function deleteUnifiedPatient(patientId) {
+        const pt = appState.patients.find(p => p.id === patientId);
+        const dp = appState.dpRecords.find(d => d.patientId === patientId);
+        const tnm = appState.tanamRecords.find(t => t.patientId === patientId);
+        const kwt = appState.kwitansiRecords.find(k => k.patientId === patientId);
+        const cert = appState.sertifikatRecords.find(c => c.patientId === patientId);
+
+        appState.patients = appState.patients.filter(p => p.id !== patientId);
+        appState.dpRecords = appState.dpRecords.filter(d => d.patientId !== patientId);
+        appState.tanamRecords = appState.tanamRecords.filter(t => t.patientId !== patientId);
+        appState.kwitansiRecords = appState.kwitansiRecords.filter(k => k.patientId !== patientId);
+        appState.sertifikatRecords = appState.sertifikatRecords.filter(c => c.patientId !== patientId);
+
+        saveLocalCache();
+        rebuildUnifiedPatients();
+        renderAll();
+
+        if (appState.session && appState.session.user) {
+          await Promise.all([
+            pt ? deleteRecordFromSupabase('patients', pt.id) : Promise.resolve(),
+            dp ? deleteRecordFromSupabase('dp_records', dp.id) : Promise.resolve(),
+            tnm ? deleteRecordFromSupabase('tanam_records', tnm.id) : Promise.resolve(),
+            kwt ? deleteRecordFromSupabase('kwitansi_records', kwt.id) : Promise.resolve(),
+            cert ? deleteRecordFromSupabase('sertifikat_records', cert.id) : Promise.resolve()
+          ]);
+        }
+        showToast('Data pasien dihapus', 'info');
+      }
+
+      // Filtering
+      function getFilteredPatients() {
+        const q = appState.searchQuery.trim().toLowerCase();
+        return appState.unifiedPatients.filter(p => {
+          if (appState.branchFilter !== 'ALL' && p.cabang !== appState.branchFilter) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = [
+            `no ${p.nomorUrut}`,
+            `#${p.nomorUrut}`,
+            p.patientId,
+            p.nama,
+            p.wa,
+            p.alamat,
+            p.asalKota,
+            p.tanggalDp,
+            formatIndoDate(p.tanggalDp),
+            p.areaTanam,
+            p.cabang
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      // Render Functions
+      function renderKpis(filteredList) {
+        const total = filteredList.length;
+        const luarKota = filteredList.filter(p => {
+          const kota = (p.asalKota || '').toLowerCase();
+          return p.dijemputKlinik || (kota && !kota.includes('dalam kota') && !kota.includes('bali') && !kota.includes('denpasar') && !kota.includes('lampung'));
+        }).length;
+        const totalDp = filteredList.reduce((sum, p) => sum + p.nominalDp, 0);
+        const totalBalance = filteredList.reduce((sum, p) => sum + p.kurangBayar, 0);
+        const unpaidCount = filteredList.filter(p => p.kurangBayar > 0).length;
+        const activePickups = filteredList.filter(p => ['Menunggu Jadwal', 'Dijadwalkan'].includes(p.statusPenjemputan)).length;
+
+        document.getElementById('kpiTotalPatients').textContent = total;
+        document.getElementById('kpiOutOfTown').textContent = `${luarKota} luar kota`;
+        document.getElementById('kpiTotalDp').textContent = formatRupiah(totalDp);
+        document.getElementById('kpiTotalBalance').textContent = formatRupiah(totalBalance);
+        document.getElementById('kpiUnpaidCount').textContent = `${unpaidCount} belum lunas`;
+        document.getElementById('kpiActivePickups').textContent = activePickups;
+      }
+
+      function renderCalendarGrid(filteredList) {
+        const [yearStr, monthStr] = appState.currentMonth.split('-');
+        const year = Number(yearStr);
+        const month = Number(monthStr);
+        document.getElementById('currentMonthLabel').textContent = `${MONTH_NAMES[month - 1]} ${year}`;
+
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const grid = document.getElementById('calendarGrid');
+
+        let html = '';
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dd = String(day).padStart(2, '0');
+          const mm = String(month).padStart(2, '0');
+          const dateIso = `${year}-${mm}-${dd}`;
+          const dateObj = new Date(year, month - 1, day);
+          const dayName = DAY_NAMES[dateObj.getDay()];
+          const isToday = dateIso === todayIso;
+
+          const dayPatients = filteredList.filter(p => p.tanggalDp === dateIso);
+          const count = dayPatients.length;
+
+          if (count === 0) {
+            html += `
+              <div class="card-soft rounded-2xl p-4 flex flex-col justify-between min-h-[168px] ${isToday ? 'ring-2 ring-sky-400' : ''}">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-base font-extrabold text-slate-900">Tanggal ${day}</span>
+                        ${isToday ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">HARI INI</span>' : ''}
+                      </div>
+                      <p class="text-xs font-medium text-slate-400 mt-0.5">${dayName}, ${SHORT_MONTH_NAMES[month - 1]} ${year}</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-slate-200 text-slate-400 uppercase tracking-wide">KOSONG</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-5 pt-3 border-t border-dashed border-slate-100">Belum ada registrasi pasien</p>
+                </div>
+                <button type="button" data-add-date="${dateIso}" class="btn-add-date mt-3 w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-600 font-bold text-xs transition flex items-center justify-center gap-1">
+                  <span>+ Isi Data Pasien</span>
+                </button>
+              </div>
+            `;
+          } else {
+            const primary = dayPatients[0];
+            const isLampung = primary.cabang === 'Lampung';
+            const cardBg = isLampung
+              ? 'bg-gradient-to-br from-[#6B3E26] to-[#522E1B] text-white border-[#522E1B]'
+              : 'bg-gradient-to-br from-sky-500 to-sky-600 text-white border-sky-600';
+            const subTextCls = isLampung ? 'text-amber-100/85' : 'text-sky-100';
+            const pillBg = isLampung ? 'bg-white/15 text-white' : 'bg-white/20 text-white';
+
+            const extraNames = dayPatients.length > 1
+              ? `<p class="text-[11px] ${subTextCls} mt-0.5 truncate">+ ${dayPatients.slice(1).map(x => escapeHtml(x.nama)).join(', ')}</p>`
+              : '';
+
+            html += `
+              <div class="rounded-2xl p-4 border shadow-sm flex flex-col justify-between min-h-[168px] ${cardBg} ${isToday ? 'ring-2 ring-offset-2 ring-sky-400' : ''}">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-base font-extrabold">Tanggal ${day}</span>
+                        ${isToday ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-900">HARI INI</span>' : ''}
+                      </div>
+                      <p class="text-xs ${subTextCls} mt-0.5">${dayName}, ${SHORT_MONTH_NAMES[month - 1]} ${year}</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-white/20 uppercase tracking-wide shrink-0">KLINIK ${escapeHtml(primary.cabang)}</span>
+                  </div>
+
+                  <div class="mt-3 pt-2.5 border-t border-white/15">
+                    <div class="font-bold text-sm truncate">${escapeHtml(primary.nama)}</div>
+                    ${extraNames}
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${pillBg}">${escapeHtml(primary.areaTanam || 'Tanam Rambut')}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${pillBg}">
+                        ${primary.kurangBayar > 0 ? 'Kurang ' + formatRupiah(primary.kurangBayar) : 'Lunas'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                  <button type="button" data-view-date="${dateIso}" class="btn-view-date py-2 px-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs transition text-center">
+                    Lihat (${count})
+                  </button>
+                  <button type="button" data-add-date="${dateIso}" class="btn-add-date py-2 px-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs transition text-center">
+                    + Tambah
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderPatientTable(filteredList) {
+        const tbody = document.getElementById('patientTableBody');
+        const badge = document.getElementById('tableCountBadge');
+        badge.textContent = `${filteredList.length} dari ${appState.unifiedPatients.length} pasien`;
+
+        if (filteredList.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-10 text-center text-slate-400 text-xs">
+                Belum ada data pasien yang sesuai filter. Klik <strong>+ Pasien Baru</strong> untuk menambahkan data.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filteredList.map(p => {
+          const branchBadge = p.cabang === 'Lampung'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFE6DD] text-[#6B3E26]">Lampung</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">Bali</span>';
+          const payBadge = p.kurangBayar === 0 && p.totalBiaya > 0
+            ? '<span class="text-emerald-600 font-bold">Lunas</span>'
+            : `<span class="text-amber-600 font-bold">Kurang ${formatRupiah(p.kurangBayar)}</span>`;
+          return `
+            <tr class="hover:bg-sky-50/40 transition">
+              <td class="py-3 px-4 font-bold text-slate-700">No. ${p.nomorUrut}<div class="text-[10px] text-slate-400 font-normal">${escapeHtml(p.patientId)}</div></td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900 flex items-center gap-1.5">${escapeHtml(p.nama)} ${branchBadge}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(p.wa || '-')} &bull; ${escapeHtml(p.alamat || '-')}</div>
+              </td>
+              <td class="py-3 px-4 font-medium text-slate-700">${formatIndoDate(p.tanggalDp)}</td>
+              <td class="py-3 px-4 text-slate-700">${escapeHtml(p.areaTanam || '-')}</td>
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-800">DP: ${formatRupiah(p.nominalDp)}</div>
+                <div class="text-[11px]">${payBadge}</div>
+              </td>
+              <td class="py-3 px-4">
+                <div class="font-medium text-slate-700">${escapeHtml(p.statusPenjemputan || 'Tidak Perlu')}</div>
+                <div class="text-[11px] text-slate-500 truncate max-w-[180px]">${escapeHtml(p.namaHotel || p.asalKota || '-')}</div>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button type="button" data-open-detail="${p.patientId}" class="btn-open-detail px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-[11px] mr-1">Detail</button>
+                <button type="button" data-edit-patient="${p.patientId}" class="btn-edit-patient px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] mr-1">Edit</button>
+                <button type="button" data-del-patient="${p.patientId}" class="btn-del-patient px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px]">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        const filtered = getFilteredPatients();
+        renderKpis(filtered);
+        renderCalendarGrid(filtered);
+        renderPatientTable(filtered);
+      }
+
+      // Modal Helpers
+      function openModal(titleHtml, headerActionsHtml, bodyHtml, footerHtml) {
+        document.getElementById('modalTitleArea').innerHTML = titleHtml;
+        document.getElementById('modalHeaderActions').innerHTML = headerActionsHtml + `
+          <button type="button" id="btnCloseModalX" aria-label="Tutup" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center text-lg font-bold transition">&times;</button>
+        `;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        document.getElementById('modalFooter').innerHTML = footerHtml;
+        document.getElementById('modalRoot').classList.remove('hidden');
+        document.getElementById('btnCloseModalX').addEventListener('click', closeModal);
+      }
+
+      function closeModal() {
+        document.getElementById('modalRoot').classList.add('hidden');
+      }
+
+      // Modal 1: Form Tambah / Edit Pasien Baru (7 Bagian Persis Referensi)
+      function openPatientFormModal(presetDate = '', editPatientId = null) {
+        const existing = editPatientId ? appState.unifiedPatients.find(p => p.patientId === editPatientId) : null;
+        const nextNo = existing ? existing.nomorUrut : (appState.unifiedPatients.length + 1);
+        const defaultDate = existing ? existing.tanggalDp : (presetDate || new Date().toISOString().slice(0, 10));
+
+        const v = existing || {
+          cabang: 'Bali',
+          tanggalDp: defaultDate,
+          nama: '',
+          wa: '',
+          alamat: '',
+          totalBiaya: 25000000,
+          nominalDp: 5000000,
+          fotoBuktiDp: '',
+          fotoKwitansi: '',
+          fotoDepan: '',
+          fotoKanan: '',
+          fotoKiri: '',
+          fotoBelakang: '',
+          areaTanam: '',
+          catatanKhusus: '',
+          dijemputKlinik: false,
+          asalKota: '',
+          kedatangan: 'Datang Sendiri',
+          statusPenjemputan: 'Tidak Perlu',
+          jenisPenginapan: 'Hotel',
+          namaHotel: '',
+          lokasiJemput: '',
+          jamPenjemputan: '',
+          tanggalJamTiba: '',
+          driverArmada: '',
+          strukKeberangkatan: '',
+          statusJadwalOperasi: 'Belum Ditentukan',
+          jamOperasi: '',
+          fotoSertifikat: ''
+        };
+
+        const initBalance = Math.max(0, (Number(v.totalBiaya) || 0) - (Number(v.nominalDp) || 0));
+
+        function photoBoxHtml(idPrefix, title, emptyLabel, currentSrc) {
+          return `
+            <div class="border border-slate-200 rounded-xl p-3 bg-white space-y-2">
+              <div class="text-xs font-bold text-slate-800">${title}</div>
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer inline-flex items-center px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-[11px] transition">
+                  <span>Pilih File</span>
+                  <input type="file" id="${idPrefix}Input" accept="image/*" class="hidden" />
+                </label>
+                <span id="${idPrefix}Name" class="text-[11px] text-slate-400 truncate">${currentSrc ? 'Foto terlampir' : 'Tidak ada file yang dipilih'}</span>
+              </div>
+              <div id="${idPrefix}Box" class="min-h-[115px] rounded-xl border border-dashed border-sky-200 bg-sky-50/30 flex items-center justify-center overflow-hidden p-2">
+                ${currentSrc
+                  ? `<img src="${currentSrc}" alt="${title}" class="max-h-40 w-auto rounded-lg object-contain" />`
+                  : `<span class="text-[11px] text-slate-400">${emptyLabel}</span>`}
+              </div>
+            </div>
+          `;
+        }
+
+        const titleHtml = `<h3 class="text-base font-extrabold text-slate-900">${existing ? `Edit Data Pasien (No. ${nextNo})` : `Tambah Pasien Baru (No. ${nextNo})`}</h3>`;
+
+        const bodyHtml = `
+          <form id="unifiedPatientForm" class="space-y-6">
+            <!-- 1. IDENTITAS, CABANG KLINIK & TANGGAL DP -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">1. IDENTITAS, CABANG KLINIK &amp; TANGGAL DP</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi Klinik (Warna Kartu) *</label>
+                  <select name="cabang" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="Bali" ${v.cabang === 'Bali' ? 'selected' : ''}>Klinik Bali</option>
+                    <option value="Lampung" ${v.cabang === 'Lampung' ? 'selected' : ''}>Klinik Lampung</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal DP *</label>
+                  <input type="date" name="tanggalDp" required value="${escapeHtml(v.tanggalDp)}" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+                  <input type="text" name="nama" required value="${escapeHtml(v.nama)}" placeholder="Nama sesuai KTP" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Handphone / WA *</label>
+                  <input type="tel" name="wa" required value="${escapeHtml(v.wa)}" placeholder="0812xxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Tempat Tinggal *</label>
+                <textarea name="alamat" required rows="2" placeholder="Alamat lengkap dan kota" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">${escapeHtml(v.alamat)}</textarea>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- 2. DP & KURANG PEMBAYARAN -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">2. DP &amp; KURANG PEMBAYARAN</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Total Biaya (Rp)</label>
+                  <input type="number" id="inpTotalBiaya" name="totalBiaya" min="0" value="${v.totalBiaya}" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">DP / Uang Muka Masuk (Rp)</label>
+                  <input type="number" id="inpNominalDp" name="nominalDp" min="0" value="${v.nominalDp}" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div class="rounded-xl bg-sky-50/80 border border-sky-200 px-3.5 py-2">
+                  <div class="text-[11px] font-semibold text-slate-500">Kurang Pembayaran</div>
+                  <div id="liveBalanceDisplay" class="text-sm font-extrabold text-sky-700 mt-0.5">${formatRupiah(initBalance)}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${photoBoxHtml('fotoBuktiDp', '1. Foto Bukti DP', 'Belum ada bukti DP', v.fotoBuktiDp)}
+                ${photoBoxHtml('fotoKwitansi', '2. Foto Kwitansi', 'Belum ada foto kwitansi', v.fotoKwitansi)}
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- 3. FOTO KEBOTAKAN (PRA-OP) -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">3. FOTO KEBOTAKAN (PRA-OP)</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${photoBoxHtml('fotoDepan', 'Tampak Depan', 'Belum ada foto tampak depan', v.fotoDepan)}
+                ${photoBoxHtml('fotoKanan', 'Tampak Kanan', 'Belum ada foto tampak kanan', v.fotoKanan)}
+                ${photoBoxHtml('fotoKiri', 'Tampak Kiri', 'Belum ada foto tampak kiri', v.fotoKiri)}
+                ${photoBoxHtml('fotoBelakang', 'Tampak Belakang (Area Donor)', 'Belum ada foto tampak belakang', v.fotoBelakang)}
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- 4. PERMINTAAN TANAM RAMBUT -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">4. PERMINTAAN TANAM RAMBUT</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Area Tanam</label>
+                  <input type="text" name="areaTanam" value="${escapeHtml(v.areaTanam)}" placeholder="Hairline, Crown, Jambang..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Khusus</label>
+                  <input type="text" name="catatanKhusus" value="${escapeHtml(v.catatanKhusus)}" placeholder="Permintaan desain hairline, alergi obat, dll." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- 5. KEBERANGKATAN, PENGINAPAN & PENJEMPUTAN -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">5. KEBERANGKATAN, PENGINAPAN &amp; PENJEMPUTAN</h4>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input type="checkbox" name="dijemputKlinik" ${v.dijemputKlinik ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                  <span>Dijemput Klinik</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Asal Kota</label>
+                  <input type="text" name="asalKota" value="${escapeHtml(v.asalKota)}" placeholder="Surabaya / Dalam Kota" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kedatangan</label>
+                  <select name="kedatangan" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="Datang Sendiri" ${v.kedatangan === 'Datang Sendiri' ? 'selected' : ''}>Datang Sendiri</option>
+                    <option value="Dijemput Klinik" ${v.kedatangan === 'Dijemput Klinik' ? 'selected' : ''}>Dijemput Klinik</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Status Penjemputan</label>
+                  <select name="statusPenjemputan" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="Tidak Perlu" ${v.statusPenjemputan === 'Tidak Perlu' ? 'selected' : ''}>Tidak Perlu</option>
+                    <option value="Menunggu Jadwal" ${v.statusPenjemputan === 'Menunggu Jadwal' ? 'selected' : ''}>Menunggu Jadwal</option>
+                    <option value="Dijadwalkan" ${v.statusPenjemputan === 'Dijadwalkan' ? 'selected' : ''}>Dijadwalkan</option>
+                    <option value="Sudah Dijemput" ${v.statusPenjemputan === 'Sudah Dijemput' ? 'selected' : ''}>Sudah Dijemput</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Pasien Tidur / Menginap di</label>
+                  <select name="jenisPenginapan" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="Hotel" ${v.jenisPenginapan === 'Hotel' ? 'selected' : ''}>Hotel</option>
+                    <option value="Penginapan / Villa" ${v.jenisPenginapan === 'Penginapan / Villa' ? 'selected' : ''}>Penginapan / Villa</option>
+                    <option value="Rumah Sendiri / Keluarga" ${v.jenisPenginapan === 'Rumah Sendiri / Keluarga' ? 'selected' : ''}>Rumah Sendiri / Keluarga</option>
+                    <option value="Belum Ditentukan" ${v.jenisPenginapan === 'Belum Ditentukan' ? 'selected' : ''}>Belum Ditentukan</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama &amp; Alamat Hotel / Tempat Tidur</label>
+                  <input type="text" name="namaHotel" value="${escapeHtml(v.namaHotel)}" placeholder="Contoh: Hotel Aston Kuta, Jl. Wana Segara No. 2-5" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi Jemput</label>
+                  <input type="text" name="lokasiJemput" value="${escapeHtml(v.lokasiJemput)}" placeholder="Bandara / Stasiun / Hotel" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jam Penjemputan</label>
+                  <input type="time" name="jamPenjemputan" value="${escapeHtml(v.jamPenjemputan)}" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal &amp; Jam Tiba</label>
+                  <input type="datetime-local" name="tanggalJamTiba" value="${escapeHtml(v.tanggalJamTiba)}" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Driver / Armada</label>
+                  <input type="text" name="driverArmada" value="${escapeHtml(v.driverArmada)}" placeholder="Pak Hendra" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+              </div>
+
+              ${photoBoxHtml('strukKeberangkatan', 'Struk / Bukti Keberangkatan Luar Kota', 'Belum ada bukti struk', v.strukKeberangkatan)}
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- 6. JADWAL OPERASI -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">6. JADWAL OPERASI</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Status Jadwal Operasi</label>
+                  <select name="statusJadwalOperasi" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="Belum Ditentukan" ${v.statusJadwalOperasi === 'Belum Ditentukan' ? 'selected' : ''}>Belum Ditentukan</option>
+                    <option value="Sudah Ditentukan" ${v.statusJadwalOperasi === 'Sudah Ditentukan' ? 'selected' : ''}>Isi Jam Langsung</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jam Operasi</label>
+                  <input type="time" name="jamOperasi" value="${escapeHtml(v.jamOperasi)}" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100"></div>
+
+            <!-- 7. SERTIFIKAT GARANSI -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-extrabold tracking-wide text-sky-600 uppercase">7. SERTIFIKAT GARANSI</h4>
+              ${photoBoxHtml('fotoSertifikat', 'Foto Sertifikat Garansi', 'Belum ada foto sertifikat garansi', v.fotoSertifikat)}
+            </div>
+          </form>
+        `;
+
+        const footerHtml = `
+          <button type="button" id="btnCancelForm" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition">Batal</button>
+          <button type="submit" form="unifiedPatientForm" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs shadow-sm transition">Simpan Data</button>
+        `;
+
+        openModal(titleHtml, '', bodyHtml, footerHtml);
+
+        document.getElementById('btnCancelForm').addEventListener('click', closeModal);
+
+        // Live balance update
+        const inpTotal = document.getElementById('inpTotalBiaya');
+        const inpDp = document.getElementById('inpNominalDp');
+        const balDisp = document.getElementById('liveBalanceDisplay');
+        function updateLiveBal() {
+          const bal = Math.max(0, (Number(inpTotal.value) || 0) - (Number(inpDp.value) || 0));
+          balDisp.textContent = formatRupiah(bal);
+        }
+        inpTotal.addEventListener('input', updateLiveBal);
+        inpDp.addEventListener('input', updateLiveBal);
+
+        // Photo state & listeners
+        const photoState = {
+          fotoBuktiDp: v.fotoBuktiDp || '',
+          fotoKwitansi: v.fotoKwitansi || '',
+          fotoDepan: v.fotoDepan || '',
+          fotoKanan: v.fotoKanan || '',
+          fotoKiri: v.fotoKiri || '',
+          fotoBelakang: v.fotoBelakang || '',
+          strukKeberangkatan: v.strukKeberangkatan || '',
+          fotoSertifikat: v.fotoSertifikat || ''
+        };
+
+        Object.keys(photoState).forEach(key => {
+          const inp = document.getElementById(key + 'Input');
+          const nameEl = document.getElementById(key + 'Name');
+          const boxEl = document.getElementById(key + 'Box');
+          if (!inp) return;
+          inp.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (nameEl) nameEl.textContent = file.name;
+            readImageCompressed(file, (dataUrl) => {
+              photoState[key] = dataUrl;
+              if (boxEl && dataUrl) {
+                boxEl.innerHTML = `<img src="${dataUrl}" alt="${key}" class="max-h-40 w-auto rounded-lg object-contain" />`;
+              }
+            });
+          });
+        });
+
+        document.getElementById('unifiedPatientForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = Object.assign({}, photoState, {
+            cabang: fd.get('cabang'),
+            tanggalDp: fd.get('tanggalDp'),
+            nama: String(fd.get('nama') || '').trim(),
+            wa: String(fd.get('wa') || '').trim(),
+            alamat: String(fd.get('alamat') || '').trim(),
+            totalBiaya: Number(fd.get('totalBiaya')) || 0,
+            nominalDp: Number(fd.get('nominalDp')) || 0,
+            areaTanam: String(fd.get('areaTanam') || '').trim(),
+            catatanKhusus: String(fd.get('catatanKhusus') || '').trim(),
+            dijemputKlinik: Boolean(fd.get('dijemputKlinik')),
+            asalKota: String(fd.get('asalKota') || '').trim(),
+            kedatangan: fd.get('kedatangan'),
+            statusPenjemputan: fd.get('statusPenjemputan'),
+            jenisPenginapan: fd.get('jenisPenginapan'),
+            namaHotel: String(fd.get('namaHotel') || '').trim(),
+            lokasiJemput: String(fd.get('lokasiJemput') || '').trim(),
+            jamPenjemputan: fd.get('jamPenjemputan') || '',
+            tanggalJamTiba: fd.get('tanggalJamTiba') || '',
+            driverArmada: String(fd.get('driverArmada') || '').trim(),
+            statusJadwalOperasi: fd.get('statusJadwalOperasi'),
+            jamOperasi: fd.get('jamOperasi') || ''
+          });
+          closeModal();
+          await saveUnifiedPatientRecord(payload, existing ? existing.patientId : null);
+        });
+      }
+
+      // Modal 2: Detail Pasien Lengkap Saat Kartu Tanggal Diklik
+      function openPatientDetailModal(patientId, datePatientsList = null) {
+        const p = appState.unifiedPatients.find(item => item.patientId === patientId);
+        if (!p) return;
+
+        const branchPill = p.cabang === 'Lampung'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE6DD] text-[#6B3E26]">Klinik Lampung</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">Klinik Bali</span>';
+
+        const switcherHtml = Array.isArray(datePatientsList) && datePatientsList.length > 1
+          ? `<div class="flex items-center gap-1.5 pb-3 border-b border-slate-100 flex-wrap">
+              <span class="text-[11px] font-bold text-slate-400 mr-1">Pasien di tanggal ini:</span>
+              ${datePatientsList.map(dp => `
+                <button type="button" data-switch-detail="${dp.patientId}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${dp.patientId === p.patientId ? 'bg-sky-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  No. ${dp.nomorUrut} &bull; ${escapeHtml(dp.nama)}
+                </button>
+              `).join('')}
+            </div>`
+          : '';
+
+        function renderPhotoCard(label, src, emptyTxt) {
+          return `
+            <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/40">
+              <div class="text-[11px] font-bold text-slate-700 mb-2">${label}</div>
+              ${src
+                ? `<img src="${src}" alt="${label}" data-zoom-img="${src}" class="zoomable-photo w-full h-36 object-cover rounded-lg border border-slate-200 cursor-zoom-in bg-white" />`
+                : `<div class="h-28 rounded-lg border border-dashed border-slate-200 bg-white flex items-center justify-center text-[11px] text-slate-400">${emptyTxt}</div>`}
+            </div>
+          `;
+        }
+
+        const titleHtml = `
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-100 text-slate-700">No. ${p.nomorUrut}</span>
+              ${branchPill}
+              <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(p.nama)}</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Tgl DP: ${formatIndoDate(p.tanggalDp)} &bull; ${escapeHtml(p.wa || '-')} &bull; ${escapeHtml(p.alamat || '-')}</p>
+          </div>
+        `;
+
+        const headerActionsHtml = `
+          <button type="button" id="btnDetailEdit" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs">Edit</button>
+        `;
+
+        const bodyHtml = `
+          ${switcherHtml}
+
+          <!-- Permintaan Tanam Rambut -->
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-2">
+            <h4 class="text-xs font-extrabold text-sky-600 uppercase">Permintaan Tanam Rambut</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <span class="text-slate-400 block">Area Tanam</span>
+                <span class="font-bold text-slate-900">${escapeHtml(p.areaTanam || '-')}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Catatan Khusus</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(p.catatanKhusus || '-')}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pembayaran -->
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold text-sky-600 uppercase">Pembayaran</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.kurangBayar === 0 && p.totalBiaya > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${p.kurangBayar === 0 && p.totalBiaya > 0 ? 'Lunas' : 'Belum Lunas'}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-xs bg-slate-50 p-3 rounded-xl">
+              <div>
+                <span class="text-slate-400 block">Total Biaya</span>
+                <span class="font-extrabold text-slate-900">${formatRupiah(p.totalBiaya)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">DP Masuk</span>
+                <span class="font-extrabold text-sky-700">${formatRupiah(p.nominalDp)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Kurang Pembayaran</span>
+                <span class="font-extrabold ${p.kurangBayar > 0 ? 'text-amber-600' : 'text-emerald-600'}">${formatRupiah(p.kurangBayar)}</span>
+              </div>
+            </div>
+            ${p.kurangBayar > 0 ? `
+              <button type="button" id="btnMarkPaidOff" class="w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs transition">
+                Tandai Pelunasan (${formatRupiah(p.kurangBayar)})
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 5. Keberangkatan, Penginapan & Penjemputan -->
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="text-xs font-extrabold text-sky-600 uppercase">5. Keberangkatan, Penginapan &amp; Penjemputan</h4>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">&bull; ${escapeHtml(p.statusPenjemputan || 'Tidak Perlu')}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div><span class="text-slate-400 block">Asal Kota</span><span class="font-bold text-slate-800">${escapeHtml(p.asalKota || '-')}</span></div>
+              <div><span class="text-slate-400 block">Kedatangan</span><span class="font-bold text-slate-800">${escapeHtml(p.kedatangan || '-')}</span></div>
+              <div><span class="text-slate-400 block">Menginap di</span><span class="font-bold text-slate-800">${escapeHtml(p.jenisPenginapan || '-')}</span></div>
+              <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block">Nama &amp; Alamat Hotel / Tempat Tidur</span><span class="font-bold text-slate-800">${escapeHtml(p.namaHotel || '-')}</span></div>
+              <div><span class="text-slate-400 block">Lokasi Jemput</span><span class="font-bold text-slate-800">${escapeHtml(p.lokasiJemput || '-')}</span></div>
+              <div><span class="text-slate-400 block">Jam Penjemputan</span><span class="font-bold text-slate-800">${escapeHtml(p.jamPenjemputan || '-')}</span></div>
+              <div><span class="text-slate-400 block">Driver / Armada</span><span class="font-bold text-slate-800">${escapeHtml(p.driverArmada || '-')}</span></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[11px] text-slate-400 mr-1">Ubah status cepat:</span>
+              ${['Menunggu Jadwal', 'Dijadwalkan', 'Sudah Dijemput'].map(st => `
+                <button type="button" data-quick-pickup="${st}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${p.statusPenjemputan === st ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                  ${st}
+                </button>
+              `).join('')}
+            </div>
+            ${renderPhotoCard('Struk / Bukti Keberangkatan Luar Kota', p.strukKeberangkatan, 'Tidak ada struk keberangkatan')}
+          </div>
+
+          <!-- Bukti Pembayaran -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold text-sky-600 uppercase">Bukti Pembayaran (DP &amp; Kwitansi)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${renderPhotoCard('Bukti DP', p.fotoBuktiDp, 'Belum ada bukti DP')}
+              ${renderPhotoCard('Kwitansi', p.fotoKwitansi, 'Belum ada kwitansi')}
+            </div>
+          </div>
+
+          <!-- Foto Kepala Kebotakan (Pra-Operasi) -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold text-sky-600 uppercase">Foto Kepala Kebotakan (Pra-Operasi)</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${renderPhotoCard('Tampak Depan', p.fotoDepan, 'Belum ada foto')}
+              ${renderPhotoCard('Tampak Kanan', p.fotoKanan, 'Belum ada foto')}
+              ${renderPhotoCard('Tampak Kiri', p.fotoKiri, 'Belum ada foto')}
+              ${renderPhotoCard('Tampak Belakang', p.fotoBelakang, 'Belum ada foto')}
+            </div>
+          </div>
+
+          <!-- 6. Jadwal Operasi & 7. Sertifikat Garansi -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl border border-slate-200 p-4 space-y-1.5">
+              <h4 class="text-xs font-extrabold text-sky-600 uppercase">6. Jadwal Operasi</h4>
+              <div class="text-sm font-extrabold text-slate-900">${p.jamOperasi ? `Jam ${escapeHtml(p.jamOperasi)}` : 'Belum Ditentukan'}</div>
+              <p class="text-xs text-slate-500">${p.jamOperasi ? `Jadwal operasi ditetapkan pada Jam ${escapeHtml(p.jamOperasi)}.` : 'Jam operasi belum diisi.'}</p>
+            </div>
+            <div>
+              ${renderPhotoCard('7. Sertifikat Garansi', p.fotoSertifikat, 'Belum ada foto sertifikat garansi')}
+            </div>
+          </div>
+        `;
+
+        const footerHtml = `
+          <button type="button" id="btnCloseDetailFooter" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">Tutup</button>
+        `;
+
+        openModal(titleHtml, headerActionsHtml, bodyHtml, footerHtml);
+
+        document.getElementById('btnCloseDetailFooter').addEventListener('click', closeModal);
+        document.getElementById('btnDetailEdit').addEventListener('click', () => {
+          openPatientFormModal('', p.patientId);
+        });
+
+        const btnPaid = document.getElementById('btnMarkPaidOff');
+        if (btnPaid) {
+          btnPaid.addEventListener('click', async () => {
+            await saveUnifiedPatientRecord(Object.assign({}, p, {
+              nominalDp: p.totalBiaya
+            }), p.patientId);
+            openPatientDetailModal(p.patientId, datePatientsList);
+          });
+        }
+
+        document.querySelectorAll('[data-quick-pickup]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const nextStatus = btn.getAttribute('data-quick-pickup');
+            await saveUnifiedPatientRecord(Object.assign({}, p, {
+              statusPenjemputan: nextStatus,
+              dijemputKlinik: true
+            }), p.patientId);
+            openPatientDetailModal(p.patientId, datePatientsList);
+          });
+        });
+
+        document.querySelectorAll('[data-switch-detail]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openPatientDetailModal(btn.getAttribute('data-switch-detail'), datePatientsList);
+          });
+        });
+
+        document.querySelectorAll('.zoomable-photo').forEach(img => {
+          img.addEventListener('click', () => {
+            const src = img.getAttribute('data-zoom-img');
+            openModal(
+              '<h3 class="text-sm font-extrabold text-slate-900">Pratinjau Foto</h3>',
+              '',
+              `<img src="${src}" alt="Pratinjau" class="max-w-full max-h-[72vh] mx-auto rounded-xl object-contain" />`,
+              `<button type="button" id="btnBackToDetail" class="px-4 py-2 rounded-xl bg-sky-500 text-white font-bold text-xs">Kembali ke Detail Pasien</button>`
+            );
+            document.getElementById('btnBackToDetail').addEventListener('click', () => {
+              openPatientDetailModal(p.patientId, datePatientsList);
+            });
+          });
+        });
+      }
+
+      // Modal 3: Cloud Login / Account
+      function openCloudAuthModal() {
+        const isLoggedIn = Boolean(appState.session && appState.session.user);
+        const titleHtml = `<h3 class="text-base font-extrabold text-slate-900">Koneksi Cloud Supabase (Sinkronisasi 2 Website)</h3>`;
+
+        if (isLoggedIn) {
+          const bodyHtml = `
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+              <div class="text-xs font-extrabold text-emerald-800">Terhubung ke Database Klinik</div>
+              <div class="text-xs text-emerald-700">Akun: <strong>${escapeHtml(appState.session.user.email)}</strong></div>
+              <div class="text-[11px] text-emerald-600">Setiap input atau perubahan pasien di sini langsung memperbarui database Supabase &amp; portal utama secara real-time.</div>
+            </div>
+          `;
+          const footerHtml = `
+            <button type="button" id="btnDoLogoutCloud" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Keluar Akun</button>
+            <button type="button" id="btnCloseCloudModal" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Tutup</button>
+          `;
+          openModal(titleHtml, '', bodyHtml, footerHtml);
+          document.getElementById('btnCloseCloudModal').addEventListener('click', closeModal);
+          document.getElementById('btnDoLogoutCloud').addEventListener('click', async () => {
+            if (appState.supabaseClient) await appState.supabaseClient.auth.signOut();
+            appState.session = null;
+            updateCloudStatusUI();
+            closeModal();
+            showToast('Sesi cloud ditutup', 'info');
+          });
+          return;
+        }
+
+        const bodyHtml = `
+          <form id="cloudLoginForm" class="space-y-3">
+            <p class="text-xs text-slate-600">Login menggunakan akun admin/staf klinik yang sama dengan Portal Utama agar semua data &amp; foto pasien tersinkron otomatis.</p>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email Staf / Admin</label>
+              <input type="email" name="email" required placeholder="admin@estradaclinic.id" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+              <input type="password" name="password" required placeholder="••••••••" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div id="cloudLoginError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></div>
+          </form>
+        `;
+        const footerHtml = `
+          <button type="button" id="btnCancelCloudLogin" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Batal</button>
+          <button type="submit" form="cloudLoginForm" id="btnSubmitCloudLogin" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs">Login &amp; Sinkronkan</button>
+        `;
+        openModal(titleHtml, '', bodyHtml, footerHtml);
+        document.getElementById('btnCancelCloudLogin').addEventListener('click', closeModal);
+        document.getElementById('cloudLoginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const email = String(fd.get('email') || '').trim();
+          const password = String(fd.get('password') || '');
+          const errEl = document.getElementById('cloudLoginError');
+          const subBtn = document.getElementById('btnSubmitCloudLogin');
+          subBtn.disabled = true;
+          subBtn.textContent = 'Menghubungkan...';
+          try {
+            const { data, error } = await appState.supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+              errEl.textContent = error.message || 'Gagal login ke Supabase.';
+              errEl.classList.remove('hidden');
+            } else {
+              appState.session = data.session;
+              updateCloudStatusUI();
+              closeModal();
+              await fetchAllSupabaseData();
+              subscribeRealtime();
+            }
+          } catch (err) {
+            errEl.textContent = 'Terjadi kesalahan jaringan saat menghubungi Supabase.';
+            errEl.classList.remove('hidden');
+          } finally {
+            subBtn.disabled = false;
+            subBtn.textContent = 'Login & Sinkronkan';
+          }
+        });
+      }
+
+      // PDF Export
+      function exportSummaryPdf() {
+        const list = getFilteredPatients();
+        if (list.length === 0) {
+          showToast('Belum ada data pasien untuk diekspor ke PDF', 'error');
+          return;
+        }
+        if (typeof window.jspdf === 'undefined') {
+          window.print();
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Klinik Pratama Estrada Hair Transplant - Rekap Pasien 1 Pintu', 14, 15);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Periode Tampilan: ${document.getElementById('currentMonthLabel').textContent} | Total: ${list.length} Pasien`, 14, 21);
+
+        let y = 30;
+        doc.setFont('helvetica', 'bold');
+        doc.text('No', 14, y);
+        doc.text('Nama Pasien', 28, y);
+        doc.text('Cabang', 78, y);
+        doc.text('Tgl DP', 102, y);
+        doc.text('Area Tanam', 130, y);
+        doc.text('DP Masuk', 175, y);
+        doc.text('Kurang Bayar', 212, y);
+        doc.text('Penjemputan', 250, y);
+        y += 3;
+        doc.line(14, y, 283, y);
+        y += 6;
+
+        doc.setFont('helvetica', 'normal');
+        list.forEach(p => {
+          if (y > 190) {
+            doc.addPage();
+            y = 20;
+          }
+          doc.text(String(p.nomorUrut), 14, y);
+          doc.text(String(p.nama).slice(0, 26), 28, y);
+          doc.text(String(p.cabang), 78, y);
+          doc.text(formatIndoDate(p.tanggalDp), 102, y);
+          doc.text(String(p.areaTanam || '-').slice(0, 22), 130, y);
+          doc.text(formatRupiah(p.nominalDp), 175, y);
+          doc.text(formatRupiah(p.kurangBayar), 212, y);
+          doc.text(String(p.statusPenjemputan || '-').slice(0, 18), 250, y);
+          y += 7;
+        });
+        doc.save(`Rekap_Pasien_Estrada_${appState.currentMonth}.pdf`);
+        showToast('File PDF berhasil diunduh', 'success');
+      }
+
+      // Event Delegation & Navigation
+      function shiftMonth(delta) {
+        const [y, m] = appState.currentMonth.split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        appState.currentMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        renderAll();
+      }
+
+      document.getElementById('btnPrevMonth').addEventListener('click', () => shiftMonth(-1));
+      document.getElementById('btnNextMonth').addEventListener('click', () => shiftMonth(1));
+      document.getElementById('btnTodayMonth').addEventListener('click', () => {
+        appState.currentMonth = new Date().toISOString().slice(0, 7);
+        renderAll();
+      });
+
+      document.getElementById('btnAddPatientTop').addEventListener('click', () => openPatientFormModal());
+      document.getElementById('btnExportPdf').addEventListener('click', exportSummaryPdf);
+      document.getElementById('btnCloudAuth').addEventListener('click', openCloudAuthModal);
+      document.getElementById('btnSyncNow').addEventListener('click', () => fetchAllSupabaseData(false));
+
+      const searchInp = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('btnClearSearch');
+      searchInp.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !appState.searchQuery);
+        renderAll();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        appState.searchQuery = '';
+        searchInp.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderAll();
+      });
+
+      document.querySelectorAll('.branch-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.branchFilter = btn.getAttribute('data-branch-filter');
+          document.querySelectorAll('.branch-filter-btn').forEach(b => {
+            b.classList.remove('bg-slate-100', 'font-bold');
+          });
+          btn.classList.add('bg-slate-100', 'font-bold');
+          renderAll();
+        });
+      });
+
+      document.getElementById('calendarGrid').addEventListener('click', (e) => {
+        const addBtn = e.target.closest('.btn-add-date');
+        if (addBtn) {
+          openPatientFormModal(addBtn.getAttribute('data-add-date'));
+          return;
+        }
+        const viewBtn = e.target.closest('.btn-view-date');
+        if (viewBtn) {
+          const dateIso = viewBtn.getAttribute('data-view-date');
+          const matches = getFilteredPatients().filter(p => p.tanggalDp === dateIso);
+          if (matches.length > 0) {
+            openPatientDetailModal(matches[0].patientId, matches);
+          }
+        }
+      });
+
+      document.getElementById('patientTableBody').addEventListener('click', (e) => {
+        const detBtn = e.target.closest('.btn-open-detail');
+        if (detBtn) {
+          openPatientDetailModal(detBtn.getAttribute('data-open-detail'));
+          return;
+        }
+        const editBtn = e.target.closest('.btn-edit-patient');
+        if (editBtn) {
+          openPatientFormModal('', editBtn.getAttribute('data-edit-patient'));
+          return;
+        }
+        const delBtn = e.target.closest('.btn-del-patient');
+        if (delBtn) {
+          const ptId = delBtn.getAttribute('data-del-patient');
+          const pt = appState.unifiedPatients.find(x => x.patientId === ptId);
+          openModal(
+            '<h3 class="text-base font-extrabold text-slate-900">Hapus Data Pasien?</h3>',
+            '',
+            `<p class="text-xs text-slate-600">Yakin ingin menghapus data pasien <strong>${escapeHtml(pt ? pt.nama : ptId)}</strong>? Perubahan ini juga akan menghapus data terkait di database Supabase.</p>`,
+            `<button type="button" id="btnCancelDel" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Batal</button>
+             <button type="button" id="btnConfirmDel" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Ya, Hapus</button>`
+          );
+          document.getElementById('btnCancelDel').addEventListener('click', closeModal);
+          document.getElementById('btnConfirmDel').addEventListener('click', async () => {
+            closeModal();
+            await deleteUnifiedPatient(ptId);
+          });
+        }
+      });
+
+      // Boot
+      loadLocalCache();
+      rebuildUnifiedPatients();
+      renderAll();
+      initSupabaseConnection();
+    })();
+  </script>
+</body>
+</html>
